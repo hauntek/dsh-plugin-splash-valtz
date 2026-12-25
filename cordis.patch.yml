@@ -1,0 +1,20 @@
+- insert:
+    - id: splash-memory-manager
+      name: 'dsh-plugin-splash-valtz'
+      config:
+        heavyTools:
+          - "mcp__valtz__generate_video"
+          - "mcp__valtz__generate_image"
+          - "mcp__valtz__generate_music"
+          - "mcp__valtz__generate_voiceover"
+          - "mcp__valtz__generate_sound_effect"
+        splashPort: 8000
+        stopTimeoutMs: 15000
+        startTimeoutMs: 120000
+    - id: splash-memory-mcp
+      name: 'dsh-plugin-splash-valtz/mcp'
+      config:
+        transport: "streamable-http"
+        url: "http://127.0.0.1:47600/mcp"
+        headers:
+          Authorization: "${credential:MCP_VALTZ_HEADER_AUTHORIZATION}"

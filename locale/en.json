@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Splash Memory Manager",
+    "description": "Pauses the local Splash LLM while valtz generates video, pictures, music and speech to free memory, then restarts it when generation finishes. Bundles the valtz MCP connection and dedicated settings pages.",
+    "detail": "docs/DETAIL.md"
+  }
+}

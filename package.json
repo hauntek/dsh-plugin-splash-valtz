@@ -1,0 +1,49 @@
+{
+  "name": "dsh-plugin-splash-valtz",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DSH plugin that pauses the local Splash LLM while valtz generates video, pictures, music or speech, then restarts it; bundles the valtz MCP connection and settings pages.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hauntek/dsh-plugin-splash-valtz.git"
+  },
+  "homepage": "https://github.com/hauntek/dsh-plugin-splash-valtz",
+  "bugs": {
+    "url": "https://github.com/hauntek/dsh-plugin-splash-valtz/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./mcp": "./mcp.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./mcp/locale/*.json": "./locale/mcp/*.json",
+    "./icon": "./icon.svg",
+    "./mcp/icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "mcp.js",
+    "schema.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "locale/mcp/*.json",
+    "icon.svg",
+    "docs",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  }
+}

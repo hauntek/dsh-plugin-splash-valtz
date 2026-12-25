@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Splash 内存管理",
+    "description": "在 valtz 本地生成视频、图片、音乐、语音期间暂停 Splash LLM 以释放内存，生成完成后自动重启；内置 valtz MCP 连接和两个独立设置页。",
+    "detail": "docs/DETAIL.md"
+  }
+}
