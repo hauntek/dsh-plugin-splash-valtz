@@ -1,25 +1,25 @@
 # dsh-plugin-splash-valtz
 
-DeepSeek Harness (DSH) 插件：在调用 valtz 生成工具时自动停止 Splash 推理引擎并等待生成完成；当前模型请求的 provider 是 Splash 时，生成完成后自动重启 Splash。发送使用 Splash 模型的消息时，如果 Splash 未启动会自动启动；Splash 空闲一段时间没有 API 请求后会自动停止；退出 DSH 时可以立即杀掉 Splash。
+DeepSeek Harness (DSH) 插件：发送使用 Splash 模型的消息时，如果 Splash 推理引擎未启动会自动启动；在调用 Valtz 生成工具时自动停止 Splash 推理引擎并等待生成完成；当前模型请求的 provider 是 Splash 时，生成完成后自动重启 Splash 推理引擎。Splash 推理引擎空闲一段时间没有 API 请求后会自动停止；退出 DeepSeek Harness 时可以立即停止 Splash 推理引擎。
 
-插件自带 valtz MCP 连接，不需要另外安装 valtz 连接器。
+插件自带 Valtz MCP 连接，不需要另外安装 Valtz 连接器。
 
 ## 功能
 
 - 拦截 `mcp__valtz__generate_video`、`generate_image`、`generate_music`、`generate_voiceover`、`generate_sound_effect`
 - 调用生成工具前停止 Splash，并通过 `mcp__valtz__wait_for_generations` 等待生成完成；只有当前模型请求的 provider 是 `splashProvider`（默认 `splash`）时，生成完成后才重启 Splash
-- 发送使用 Splash provider 的消息时：检查 `/status`，未就绪则自动启动 Splash 推理引擎（启动命令与 valtz 生成后的重启命令相同）
+- 发送使用 Splash provider 的消息时：检查 `/status`，未就绪则自动启动 Splash 推理引擎（启动命令与 Valtz 生成后的重启命令相同）
 - Splash 推理引擎空闲无请求时自动停止：设置页可选 5 / 10 / 15 / 30 / 45 / 60 分钟，默认 10 分钟
 - 退出时自动停止 Splash 推理引擎（默认开，可关闭）
-- 内置协调机制：valtz 生成期间其他 Splash 模型请求会等待生成结束，不会在生成中途重新启动 Splash；启停操作串行执行
-- 内置 valtz MCP 服务器注册（`serverName: valtz`），可在设置中修改连接方式、URL、请求头、启动命令、参数、环境变量、工作目录
-- 两个独立的插件设置页：Splash 设置、valtz MCP 设置
+- 内置协调机制：Valtz 生成期间其他 Splash 模型请求会等待生成结束，不会在生成中途重新启动 Splash；启停操作串行执行
+- 内置 Valtz MCP 服务器注册（`serverName: valtz`），可在设置中修改连接方式、URL、请求头、启动命令、参数、环境变量、工作目录
+- 两个独立的插件设置页：Splash 设置、Valtz MCP 设置
 
 ## 环境要求
 
 - macOS
 - 已安装 Splash.app（默认 `/Applications/Splash.app`）
-- valtz.app 正在运行，并开启 MCP 服务
+- Valtz.app 正在运行，并开启 MCP 服务
 - DeepSeek Harness Desktop 或 `dsh` CLI
 - 如果 Splash 的地址、模型路径或缓存目录与你本机不同，在插件设置中修改
 
@@ -67,7 +67,7 @@ pnpm add dsh-plugin-splash-valtz
 
 「Splash 内存管理」→「配置 Splash 内存管理」
 
-- 触发停止 Splash 并等待生成完成的 valtz 工具列表
+- 触发停止 Splash 并等待生成完成的 Valtz 工具列表
 - 发送消息时自动启动 Splash 推理引擎（默认开）
 - 无请求时自动停止 Splash 推理引擎（默认开）
 - 退出时自动停止 Splash 推理引擎（默认开）
@@ -84,9 +84,9 @@ pnpm add dsh-plugin-splash-valtz
 
 > Splash 地址默认 `http://127.0.0.1:8000`。填非本地地址时，插件只检查该地址的 `/status` 并等待就绪，不会在本地启动或停止 Splash 进程。
 
-> valtz 生成期间始终会先停止 Splash 并等待生成完成；只有当前模型请求的 provider 是 `splashProvider` 时，生成完成后才会重启 Splash。provider 不是 Splash 时不会在生成后重启 Splash。
+> Valtz 生成期间始终会先停止 Splash 并等待生成完成；只有当前模型请求的 provider 是 `splashProvider` 时，生成完成后才会重启 Splash。provider 不是 Splash 时不会在生成后重启 Splash。
 
-### valtz MCP 设置
+### Valtz MCP 设置
 
 「Splash 内存管理 · MCP」→「配置 Splash 内存管理 · MCP」
 
