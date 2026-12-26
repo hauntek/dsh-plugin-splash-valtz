@@ -318,6 +318,10 @@ export function apply(ctx, config) {
       PYTHONPATH: cfg.splashRoot,
       PYTHONUNBUFFERED: '1',
       TRANSFORMERS_VERBOSITY: 'error',
+      // Match the packaged Splash app's server environment.
+      PYTHONNOUSERSITE: '1',
+      PYTHONDONTWRITEBYTECODE: '1',
+      HF_HUB_OFFLINE: '1',
     };
 
     const child = spawn(pythonBin, [

@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-splash-valtz",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "type": "module",
   "description": "DSH plugin that pauses the local Splash LLM while valtz generates video, pictures, music or speech, then restarts it; bundles the valtz MCP connection and settings pages.",

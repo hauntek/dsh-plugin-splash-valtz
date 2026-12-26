@@ -30,13 +30,13 @@ DeepSeek Harness (DSH) 插件：在调用 valtz 生成工具时自动停止 Spla
 在 DSH 的插件安装界面输入：
 
 ```text
-github:hauntek/dsh-plugin-splash-valtz#v1.5.0
+github:hauntek/dsh-plugin-splash-valtz#v1.5.1
 ```
 
 或：
 
 ```text
-dsh plugin add github:hauntek/dsh-plugin-splash-valtz#v1.5.0
+dsh plugin add github:hauntek/dsh-plugin-splash-valtz#v1.5.1
 ```
 
 ### 下载 Release 包
