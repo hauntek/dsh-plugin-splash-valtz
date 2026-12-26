@@ -8,7 +8,13 @@
           - "mcp__valtz__generate_music"
           - "mcp__valtz__generate_voiceover"
           - "mcp__valtz__generate_sound_effect"
-        splashPort: 8000
+        autoStartOnMessage: true
+        stopWhenIdle: true
+        stopOnExit: true
+        idleTimeoutMs: 600000
+        pollIntervalMs: 15000
+        splashProvider: splash
+        splashUrl: "http://127.0.0.1:8000"
         stopTimeoutMs: 15000
         startTimeoutMs: 120000
     - id: splash-memory-mcp

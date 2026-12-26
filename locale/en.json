@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Splash Memory Manager",
-    "description": "Pauses the local Splash LLM while valtz generates video, pictures, music and speech to free memory, then restarts it when generation finishes. Bundles the valtz MCP connection and dedicated settings pages.",
+    "description": "Pauses the local Splash LLM for valtz video, picture, music and speech generation and waits for it to finish, restarting it afterwards only when the model request uses the Splash provider; starts it for Splash-model messages, stops it when idle or when DeepSeek Harness exits, and bundles the valtz MCP connection and settings pages.",
     "detail": "docs/DETAIL.md"
   }
 }

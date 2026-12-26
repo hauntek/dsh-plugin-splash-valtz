@@ -7,7 +7,13 @@ window.__ModuleLoader__.load({
 
     const SPLASH_FIELDS = [
       { key: 'heavyTools', kind: 'list' },
-      { key: 'splashPort', kind: 'number', min: 1, max: 65535 },
+      { key: 'autoStartOnMessage', kind: 'boolean' },
+      { key: 'stopWhenIdle', kind: 'boolean' },
+      { key: 'stopOnExit', kind: 'boolean' },
+      { key: 'idleTimeoutMs', kind: 'number', min: 1000, minutes: [5, 10, 15, 30, 45, 60] },
+      { key: 'pollIntervalMs', kind: 'number', min: 1000 },
+      { key: 'splashProvider', kind: 'text' },
+      { key: 'splashUrl', kind: 'text' },
       { key: 'stopTimeoutMs', kind: 'number', min: 100 },
       { key: 'startTimeoutMs', kind: 'number', min: 1000 },
       { key: 'splashRoot', kind: 'text' },
@@ -17,12 +23,25 @@ window.__ModuleLoader__.load({
     ];
 
     const zh = {
-      summarySplash: '生成期间停止 Splash，完成后自动重启',
+      summarySplash: '生成期间停止 Splash 推理引擎，完成后重启；发送消息时自动启动，空闲或退出时自动停止',
       summaryMcp: 'valtz MCP 连接：连接方式、地址、请求头或启动命令',
       heavyTools: '触发工具',
-      heavyToolsHint: '每行一个工具名；这些工具调用会先停止 Splash 并等待生成完成，再重启 Splash',
-      splashPort: 'Splash 端口',
-      splashPortHint: 'Splash HTTP 服务端口，默认 8000',
+      heavyToolsHint: '每行一个工具名；这些工具调用会先停止 Splash 并等待生成完成，只有当前模型请求的 provider 是 Splash 时才会在完成后重启 Splash',
+      autoStartOnMessage: '发送消息时自动启动 Splash 推理引擎',
+      autoStartOnMessageHint: '使用 Splash provider 的模型发送消息时检查 /status，未就绪则自动启动 Splash 推理引擎',
+      stopWhenIdle: '无请求时自动停止 Splash 推理引擎',
+      stopWhenIdleHint: 'Splash 推理引擎运行期间轮询请求计数，超过空闲时间没有 API 请求就停止它',
+      stopOnExit: '退出时自动停止 Splash 推理引擎',
+      stopOnExitHint: '正常退出 DeepSeek Harness（⌘Q）时立即用 SIGKILL 结束 Splash 推理引擎，不等待空闲时间',
+      idleTimeoutMs: '空闲停止时间',
+      idleTimeoutMsHint: '连续多久没有 API 请求后停止 Splash，可选 5 / 10 / 15 / 30 / 45 / 60 分钟',
+      minutesUnit: '分钟',
+      pollIntervalMs: '状态检查间隔 (ms)',
+      pollIntervalMsHint: '轮询 Splash /status 的间隔',
+      splashProvider: 'Splash Provider',
+      splashProviderHint: 'DSH 中 Splash 模型的 provider id，默认 splash',
+      splashUrl: 'Splash 地址',
+      splashUrlHint: 'Splash 推理引擎地址，默认 http://127.0.0.1:8000；非本地地址只做状态检查，不会在本地启动或停止进程',
       stopTimeoutMs: '停止等待 (ms)',
       stopTimeoutMsHint: '发送 SIGTERM 后等待 Splash 退出的最长时间',
       startTimeoutMs: '启动等待 (ms)',
@@ -72,12 +91,25 @@ window.__ModuleLoader__.load({
     };
 
     const en = {
-      summarySplash: 'Stops Splash during generation and restarts it afterwards',
+      summarySplash: 'Stops the Splash inference engine during generation and restarts it; starts it on Splash-model messages and stops it when idle or on exit',
       summaryMcp: 'valtz MCP connection: transport, URL, headers or startup command',
       heavyTools: 'Trigger tools',
-      heavyToolsHint: 'One tool name per line; calls to these stop Splash, wait for generation, then restart Splash',
-      splashPort: 'Splash port',
-      splashPortHint: 'Splash HTTP port, default 8000',
+      heavyToolsHint: 'One tool name per line; these calls stop Splash and wait for generation to finish, and restart Splash afterwards only when the current model request uses the Splash provider',
+      autoStartOnMessage: 'Start Splash inference engine on message',
+      autoStartOnMessageHint: 'Before a message uses the Splash provider, check /status and start the Splash inference engine when it is not ready',
+      stopWhenIdle: 'Stop Splash inference engine when idle',
+      stopWhenIdleHint: 'Poll request counters while the Splash inference engine runs; stop it after the idle timeout with no API requests',
+      stopOnExit: 'Stop Splash inference engine on exit',
+      stopOnExitHint: 'On a normal DeepSeek Harness quit (⌘Q), immediately SIGKILL the Splash inference engine instead of waiting for the idle timeout',
+      idleTimeoutMs: 'Idle timeout',
+      idleTimeoutMsHint: 'Stop Splash after this long with no API requests; choose 5 / 10 / 15 / 30 / 45 / 60 minutes',
+      minutesUnit: 'min',
+      pollIntervalMs: 'Status poll interval (ms)',
+      pollIntervalMsHint: 'How often Splash /status is polled',
+      splashProvider: 'Splash provider',
+      splashProviderHint: 'Provider id of the Splash model in DSH; default splash',
+      splashUrl: 'Splash address',
+      splashUrlHint: 'Splash inference engine address, default http://127.0.0.1:8000; a non-local address is only checked, never started or stopped locally',
       stopTimeoutMs: 'Stop timeout (ms)',
       stopTimeoutMsHint: 'Longest wait for Splash to exit after SIGTERM',
       startTimeoutMs: 'Start timeout (ms)',
@@ -152,11 +184,17 @@ window.__ModuleLoader__.load({
     const rowInputStyle = { ...inputStyle, flex: 1, minWidth: 0 };
 
     function toText(field, value) {
+      if (field.kind === 'boolean') return value === true ? 'true' : 'false';
       if (field.kind === 'list') return Array.isArray(value) ? value.join('\n') : (value == null ? '' : String(value));
       return value == null ? '' : String(value);
     }
 
     function fromText(field, text) {
+      if (field.kind === 'boolean') {
+        if (text === true || text === 'true') return true;
+        if (text === false || text === 'false') return false;
+        return undefined;
+      }
       if (field.kind === 'list') {
         return String(text).split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
       }
@@ -253,6 +291,48 @@ window.__ModuleLoader__.load({
       const rows = fields.map((field) => {
         const text = draft[field.key] ?? toText(field, value[field.key]);
         const id = `splash-config-${field.key}`;
+
+        if (field.kind === 'boolean') {
+          return h('div', { key: field.key, style: { marginBottom: 12 } },
+            h('label', {
+              style: { display: 'flex', alignItems: 'center', gap: 6, fontWeight: 500, cursor: writable ? 'pointer' : 'default' },
+            },
+              h('input', {
+                type: 'checkbox',
+                checked: text === 'true',
+                disabled: !writable || saving,
+                onChange: (e) => setField(field.key, e.target.checked ? 'true' : 'false'),
+              }),
+              h('span', null, t(field.key))
+            ),
+            h('div', { style: { ...hintStyle, marginTop: 2 } }, t(`${field.key}Hint`))
+          );
+        }
+
+        if (field.kind === 'number' && Array.isArray(field.minutes)) {
+          const parsedCurrent = Number(text);
+          const currentMs = Number.isFinite(parsedCurrent) ? parsedCurrent : 600000;
+          const options = field.minutes.map((minutes) => ({ minutes, ms: minutes * 60000 }));
+          if (!options.some((option) => option.ms === currentMs)) {
+            options.push({ minutes: currentMs / 60000, ms: currentMs });
+          }
+          return h('div', { key: field.key, style: { marginBottom: 12 } },
+            h('label', { htmlFor: id, style: labelStyle }, t(field.key)),
+            h('div', { style: hintStyle }, t(`${field.key}Hint`)),
+            h('div', { style: { marginTop: 4 } },
+              h('select', {
+                id,
+                value: String(currentMs),
+                disabled: !writable || saving,
+                onChange: (e) => setField(field.key, e.target.value),
+                style: inputStyle,
+              }, options.map((option) => h('option', { key: option.ms, value: String(option.ms) },
+                `${Number.isInteger(option.minutes) ? option.minutes : Number(option.minutes.toFixed(2))} ${t('minutesUnit')}`
+              )))
+            )
+          );
+        }
+
         const control = field.kind === 'list'
           ? h('textarea', {
               id,
