@@ -88,6 +88,8 @@ Plugins page (**Configure Splash Memory Manager · MCP**), key `dsh-plugin-splas
 | `env` | `{}` | Environment variables for the `stdio` command |
 | `cwd` | `` | Working directory for the `stdio` command |
 
+For `streamable-http`, the plugin probes the URL's host and port before registering the valtz MCP server. While the server is unreachable, the registration is disposed and rechecked every 3 seconds, so DSH does not expose its shared MCP resource tools for a stopped server. When the port accepts connections again, the server is registered automatically. `stdio` servers are registered immediately because the configured command starts them.
+
 ## Limitations
 
 - Only one heavy tool cycle runs at a time (mutex).

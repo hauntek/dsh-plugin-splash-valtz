@@ -1,3 +1,4 @@
+import { connect } from 'node:net';
 import { z } from './schema.js';
 
 const DEFAULTS = {
@@ -9,6 +10,9 @@ const DEFAULTS = {
   env: {},
   cwd: '',
 };
+
+const REACHABILITY_POLL_MS = 3000;
+const REACHABILITY_TIMEOUT_MS = 1000;
 
 export const Config = z ? z.object({
   transport: z.union(['streamable-http', 'stdio']).default(DEFAULTS.transport).description('连接方式：URL 或本地命令').volatile(),
@@ -52,56 +56,157 @@ function buildEntry(live) {
   };
 }
 
-export function apply(ctx, config) {
-  let registered = null;
-  let disposeRegistration = null;
-  let retryTimer = null;
-
-  function scheduleRetry() {
-    if (retryTimer) return;
-    retryTimer = setTimeout(() => {
-      retryTimer = null;
-      syncRegistration();
-    }, 2000);
-    retryTimer.unref?.();
+function tcpReachable(rawUrl, timeoutMs = REACHABILITY_TIMEOUT_MS) {
+  let endpoint;
+  try {
+    endpoint = new URL(String(rawUrl ?? ''));
+  } catch {
+    return Promise.resolve(false);
   }
+  if (endpoint.protocol !== 'http:' && endpoint.protocol !== 'https:') return Promise.resolve(false);
 
-  function syncRegistration() {
-    if (typeof ctx.mcpManager?.register !== 'function') {
-      scheduleRetry();
+  const host = endpoint.hostname.replace(/^\[|\]$/g, '');
+  const port = Number(endpoint.port || (endpoint.protocol === 'https:' ? 443 : 80));
+  if (!host || !Number.isInteger(port) || port < 1 || port > 65535) return Promise.resolve(false);
+
+  return new Promise((resolve) => {
+    let settled = false;
+    let socket;
+    const finish = (reachable) => {
+      if (settled) return;
+      settled = true;
+      try { socket?.destroy(); } catch {}
+      resolve(reachable);
+    };
+    try {
+      socket = connect({ host, port });
+    } catch {
+      finish(false);
       return;
     }
-    const live = readLiveConfig(config);
-    const entry = buildEntry(live);
-    const serialized = JSON.stringify(entry);
-    if (disposeRegistration && registered === serialized) return;
+    socket.setTimeout(timeoutMs);
+    socket.once('connect', () => finish(true));
+    socket.once('timeout', () => finish(false));
+    socket.once('error', () => finish(false));
+  });
+}
 
+export function apply(ctx, config) {
+  let disposed = false;
+  let syncing = false;
+  let rerun = false;
+  let timer = null;
+  let registered = null;
+  let disposeRegistration = null;
+
+  function clearRegistration() {
     if (disposeRegistration) {
       try { disposeRegistration(); } catch {}
       disposeRegistration = null;
-      registered = null;
     }
+    registered = null;
+  }
+
+  function schedule(delay) {
+    if (disposed) return;
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    timer = setTimeout(() => {
+      timer = null;
+      void runSync();
+    }, Math.max(0, delay));
+    timer.unref?.();
+  }
+
+  async function syncOnce() {
+    if (disposed) return;
+
+    if (typeof ctx.mcpManager?.register !== 'function') {
+      clearRegistration();
+      schedule(2000);
+      return;
+    }
+
+    const live = readLiveConfig(config);
+    const entry = buildEntry(live);
+    const serialized = JSON.stringify(entry);
+
+    if (live.transport === 'streamable-http') {
+      const reachable = await tcpReachable(live.url);
+      if (disposed) return;
+      if (!reachable) {
+        // Do not mount the server while it is unreachable: DSH would otherwise
+        // expose the shared MCP resource tools for a server that is not running.
+        clearRegistration();
+        schedule(REACHABILITY_POLL_MS);
+        return;
+      }
+    }
+
+    if (disposeRegistration && registered === serialized) {
+      if (live.transport === 'streamable-http') schedule(REACHABILITY_POLL_MS);
+      return;
+    }
+
+    clearRegistration();
 
     try {
       disposeRegistration = ctx.mcpManager.register('valtz', entry);
       registered = serialized;
     } catch {
       registered = null;
-      scheduleRetry();
+      schedule(2000);
+      return;
+    }
+
+    if (live.transport === 'streamable-http') schedule(REACHABILITY_POLL_MS);
+  }
+
+  async function runSync() {
+    if (disposed) return;
+    if (syncing) {
+      rerun = true;
+      return;
+    }
+    syncing = true;
+    try {
+      await syncOnce();
+    } catch {
+      if (!disposed) schedule(2000);
+    } finally {
+      syncing = false;
+    }
+    if (rerun && !disposed) {
+      rerun = false;
+      schedule(0);
     }
   }
 
-  syncRegistration();
-  ctx.effect(() => ctx.on('loader/volatile-update', () => syncRegistration()));
+  function requestSync(delay = 0) {
+    if (disposed) return;
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    if (syncing) {
+      rerun = true;
+      return;
+    }
+    schedule(delay);
+  }
+
+  requestSync(0);
+
+  ctx.effect(() => ctx.on('loader/volatile-update', () => requestSync(0)));
   ctx.effect(() => () => {
-    if (retryTimer) {
-      clearTimeout(retryTimer);
-      retryTimer = null;
+    disposed = true;
+    rerun = false;
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
     }
-    if (disposeRegistration) {
-      try { disposeRegistration(); } catch {}
-      disposeRegistration = null;
-      registered = null;
-    }
+    clearRegistration();
   });
 }

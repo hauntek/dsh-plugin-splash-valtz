@@ -33,7 +33,7 @@ const DEFAULTS = {
 };
 
 export const Config = z ? z.object({
-  heavyTools: z.array(z.string()).default([...DEFAULTS.heavyTools]).description('触发停止 Splash 并等待生成的 valtz 工具名；生成完成后仅当当前模型请求的 provider 是 Splash 时才重启 Splash').volatile(),
+  heavyTools: z.array(z.string()).default([...DEFAULTS.heavyTools]).description('触发停止 Splash 并等待生成的 valtz 工具名；生成完成后仅当前模型请求的 provider 是 Splash 时才重启 Splash').volatile(),
   autoStartOnMessage: z.boolean().default(DEFAULTS.autoStartOnMessage).description('使用 Splash provider 发送消息时自动检查并启动 Splash 推理引擎').volatile(),
   stopWhenIdle: z.boolean().default(DEFAULTS.stopWhenIdle).description('没有 API 请求时自动停止 Splash 推理引擎').volatile(),
   stopOnExit: z.boolean().default(DEFAULTS.stopOnExit).description('退出 DeepSeek Harness 时立即停止 Splash 推理引擎').volatile(),

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Splash 内存管理",
-    "description": "调用 valtz 生成视频、图片、音乐、语音时暂停 Splash 释放内存并等待生成完成，仅当当前模型请求的 provider 是 Splash 时生成后重启；使用 Splash 模型发消息时自动启动，空闲无请求时自动停止，退出 DSH 时立即停止；内置 valtz MCP 连接和设置页。",
+    "description": "调用 valtz 生成视频、图片、音乐、语音时暂停 Splash 释放内存并等待生成完成，仅当前模型请求的 provider 是 Splash 时生成后重启；使用 Splash 模型发消息时自动启动，空闲无请求时自动停止，退出 DSH 时立即停止；内置 valtz MCP 连接和设置页。",
     "detail": "docs/DETAIL.md"
   }
 }

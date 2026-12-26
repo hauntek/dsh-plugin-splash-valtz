@@ -30,13 +30,13 @@ DeepSeek Harness (DSH) 插件：在调用 valtz 生成工具时自动停止 Spla
 在 DSH 的插件安装界面输入：
 
 ```text
-github:hauntek/dsh-plugin-splash-valtz#v1.5.1
+github:hauntek/dsh-plugin-splash-valtz#v1.6.0
 ```
 
 或：
 
 ```text
-dsh plugin add github:hauntek/dsh-plugin-splash-valtz#v1.5.1
+dsh plugin add github:hauntek/dsh-plugin-splash-valtz#v1.6.0
 ```
 
 ### 下载 Release 包
@@ -96,6 +96,8 @@ pnpm add dsh-plugin-splash-valtz
 - 启动命令、参数、环境变量、工作目录（stdio 方式）
 
 默认 MCP 地址为 `http://127.0.0.1:47600/mcp`，默认 Authorization 头使用 DSH 凭据 `${credential:MCP_VALTZ_HEADER_AUTHORIZATION}`。如果该凭据不存在，可以在 MCP 设置页直接填写 `Bearer <token>` 或 token。
+
+> 以 URL 方式配置时，插件会先探测 MCP 端口；服务器不可达时不会注册该 MCP 服务器，因此不会加载 `list_mcp_resources`、`list_mcp_resource_templates`、`read_mcp_resource` 这些共享 MCP 资源工具。服务器启动后会自动重新注册。
 
 ## 开发与发布
 
