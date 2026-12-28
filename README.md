@@ -21,7 +21,7 @@ DeepSeek Harness (DSH) 插件：发送使用 Splash 模型的消息时，如果 
 - 已安装 Splash.app（默认 `/Applications/Splash.app`）
 - Valtz.app 正在运行，并开启 MCP 服务
 - DeepSeek Harness Desktop 或 `dsh` CLI
-- 如果 Splash 的地址、模型路径或缓存目录与你本机不同，在插件设置中修改
+- 如果 Splash 的地址、模型路径、LoRA适配器或缓存目录与你本机不同，在插件设置中修改
 
 ## 安装
 
@@ -30,13 +30,13 @@ DeepSeek Harness (DSH) 插件：发送使用 Splash 模型的消息时，如果 
 在 DSH 的插件安装界面输入：
 
 ```text
-github:hauntek/dsh-plugin-splash-valtz#v1.6.0
+github:hauntek/dsh-plugin-splash-valtz#v1.7.0
 ```
 
 或：
 
 ```text
-dsh plugin add github:hauntek/dsh-plugin-splash-valtz#v1.6.0
+dsh plugin add github:hauntek/dsh-plugin-splash-valtz#v1.7.0
 ```
 
 ### 下载 Release 包
@@ -80,6 +80,7 @@ pnpm add dsh-plugin-splash-valtz
 - Splash 安装目录
 - 模型标识
 - 模型目录
+- LoRA适配器
 - 缓存目录
 
 > Splash 地址默认 `http://127.0.0.1:8000`。填非本地地址时，插件只检查该地址的 `/status` 并等待就绪，不会在本地启动或停止 Splash 进程。

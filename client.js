@@ -19,6 +19,7 @@ window.__ModuleLoader__.load({
       { key: 'splashRoot', kind: 'text' },
       { key: 'splashModel', kind: 'text' },
       { key: 'splashModelDir', kind: 'text' },
+      { key: 'splashLoopAdapter', kind: 'text' },
       { key: 'splashCacheDir', kind: 'text' },
     ];
 
@@ -52,6 +53,8 @@ window.__ModuleLoader__.load({
       splashModelHint: '传给 Splash 的 --model 值',
       splashModelDir: '模型目录',
       splashModelDirHint: '本地模型文件的绝对路径',
+      splashLoopAdapter: 'LoRA适配器',
+      splashLoopAdapterHint: '传给 Splash 的 --loop-adapter 值；留空则不传该参数',
       splashCacheDir: '缓存目录',
       splashCacheDirHint: '--cache-dir 前缀缓存目录',
       transport: '连接方式',
@@ -120,6 +123,8 @@ window.__ModuleLoader__.load({
       splashModelHint: 'Value passed to Splash --model',
       splashModelDir: 'Model directory',
       splashModelDirHint: 'Absolute path of the local model files',
+      splashLoopAdapter: 'LoRA adapter',
+      splashLoopAdapterHint: 'Value passed to Splash --loop-adapter; leave empty to omit it',
       splashCacheDir: 'Cache directory',
       splashCacheDirHint: '--cache-dir prefix cache directory',
       transport: 'Transport',

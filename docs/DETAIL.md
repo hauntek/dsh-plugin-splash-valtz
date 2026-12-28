@@ -72,6 +72,7 @@ Plugins page (**Configure Splash Memory Manager**), key `dsh-plugin-splash-valtz
 | `splashRoot` | `/Applications/Splash.app/Contents/Resources/splash` | Splash installation root |
 | `splashModel` | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | Model identifier |
 | `splashModelDir` | `~/Library/Application Support/Splash/models/...` | Model directory |
+| `splashLoopAdapter` | `sliderforthewin/Looped-Qwen4-35B-A3B:mlx/default_t2` | LoRA adapter: value passed as `--loop-adapter=...`; an empty value omits the flag |
 | `splashCacheDir` | `/Volumes/可移动磁盘/Splash/prefix-cache` | Prefix cache directory |
 
 ### valtz MCP settings

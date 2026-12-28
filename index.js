@@ -29,6 +29,7 @@ const DEFAULTS = {
   splashRoot: '/Applications/Splash.app/Contents/Resources/splash',
   splashModel: 'mlx-community/Qwen4-35B-A3B-oQ4e-mtp',
   splashModelDir: join(SPLASH_SUPPORT, 'models/mlx-community/Qwen4-35B-A3B-oQ4e-mtp'),
+  splashLoopAdapter: 'sliderforthewin/Looped-Qwen4-35B-A3B:mlx/default_t2',
   splashCacheDir: '/Volumes/可移动磁盘/Splash/prefix-cache',
 };
 
@@ -46,6 +47,7 @@ export const Config = z ? z.object({
   splashRoot: z.string().default(DEFAULTS.splashRoot).description('Splash 安装目录').volatile(),
   splashModel: z.string().default(DEFAULTS.splashModel).description('Splash 模型标识').volatile(),
   splashModelDir: z.string().default(DEFAULTS.splashModelDir).description('Splash 模型目录').volatile(),
+  splashLoopAdapter: z.string().default(DEFAULTS.splashLoopAdapter).description('Splash LoRA适配器').volatile(),
   splashCacheDir: z.string().default(DEFAULTS.splashCacheDir).description('Splash 前缀缓存目录').volatile(),
 }) : undefined;
 
@@ -324,7 +326,7 @@ export function apply(ctx, config) {
       HF_HUB_OFFLINE: '1',
     };
 
-    const child = spawn(pythonBin, [
+    const args = [
       '-u', '-P', '-m', 'server.server',
       cfg.splashModelDir,
       '--model', cfg.splashModel,
@@ -336,7 +338,10 @@ export function apply(ctx, config) {
       '--persistent-cache',
       `--cache-dir=${cfg.splashCacheDir}`,
       '--default-reasoning-effort=none',
-    ], { detached: true, stdio: 'ignore', env });
+    ];
+    const loopAdapter = String(cfg.splashLoopAdapter ?? '').trim();
+    if (loopAdapter) args.push(`--loop-adapter=${loopAdapter}`);
+    const child = spawn(pythonBin, args, { detached: true, stdio: 'ignore', env });
     child.unref();
   }
 

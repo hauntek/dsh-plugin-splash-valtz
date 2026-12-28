@@ -15,6 +15,7 @@
         pollIntervalMs: 15000
         splashProvider: splash
         splashUrl: "http://127.0.0.1:8000"
+        splashLoopAdapter: "sliderforthewin/Looped-Qwen4-35B-A3B:mlx/default_t2"
         stopTimeoutMs: 15000
         startTimeoutMs: 120000
     - id: splash-memory-mcp
